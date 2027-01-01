@@ -502,6 +502,101 @@ title: Raphael Bauer | Klavierstimmung & Service Stuttgart
     </div>
 </section>
 
+<section id="vermittlung" class="py-24 bg-white"
+         x-data="{
+             klaviere: [],
+             loaded: false,
+             async init() {
+                 try {
+                     const res = await fetch('/assets/pianos/klaviere.json');
+                     if (res.ok) {
+                         this.klaviere = await res.json();
+                     }
+                 } catch (e) {
+                     console.error('Fehler beim Laden der Klaviere:', e);
+                 } finally {
+                     this.loaded = true;
+                 }
+             }
+         }">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h3 class="text-4xl font-display text-piano-dark">Vermittlung von Klaviere und Flügel</h3>
+            <p class="mt-4 text-gray-500 max-w-2xl mx-auto">
+                Geprüfte und betreute Instrumente aus privater Hand.
+            </p>
+        </div>
+
+        <!-- Ladezustand (kurz sichtbar während fetch) -->
+        <div x-show="!loaded" class="text-center text-gray-400 py-8">
+            Instrumente werden geladen...
+        </div>
+
+        <!-- Liste der Klaviere -->
+        <div x-show="loaded && klaviere.length > 0" x-cloak class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <template x-for="(instrument, index) in klaviere" :key="index">
+                <div class="bg-cream rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+
+
+                    <!-- Bild + Status-Badge -->
+                    <div class="relative aspect-[4/3] overflow-hidden bg-gray-100">
+                        <img :src="instrument.bild"
+                             :alt="instrument.titel"
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+
+                        <span x-show="instrument.status"
+                              x-text="instrument.status"
+                              class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm"
+                              :class="{
+                                  'bg-leaf text-white': instrument.status === 'Verfügbar',
+                                  'bg-earth text-white': instrument.status === 'Reserviert',
+                                  'bg-gray-700 text-white': instrument.status !== 'Verfügbar' && instrument.status !== 'Reserviert'
+                              }">
+                        </span>
+                    </div>
+
+                    <!-- Infos -->
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start gap-4 mb-2">
+                            <h4 class="text-xl font-bold font-display text-piano-dark leading-snug" x-text="instrument.titel"></h4>
+                        </div>
+
+                        <!-- Details als dezente Badges -->
+                        <div class="flex flex-wrap gap-2 text-xs text-gray-600 mb-4">
+                            <span x-show="instrument.baujahr" class="bg-white px-2.5 py-1 rounded-md border border-gray-100" x-text="'Bj. ' + instrument.baujahr"></span>
+                            <span x-show="instrument.farbe" class="bg-white px-2.5 py-1 rounded-md border border-gray-100" x-text="instrument.farbe"></span>
+                        </div>
+
+                        <p class="text-gray-600 text-sm leading-relaxed mb-6 flex-grow" x-text="instrument.beschreibung"></p>
+
+                        <!-- Preis & Mailto-Button -->
+                        <div class="pt-4 border-t border-gray-200/70 flex items-center justify-between mt-auto">
+                            <span class="text-2xl font-bold text-leaf" x-text="instrument.preis"></span>
+                            <a :href="'mailto:info@piano-bauer.de?subject=' + encodeURIComponent('Anfrage zu: ' + instrument.titel)"
+                               class="text-sm font-bold text-piano-dark hover:text-leaf transition-colors border-b-2 border-leaf/40 hover:border-leaf pb-0.5">
+                                Anfragen →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Fallback, falls die Liste leer ist -->
+        <div x-show="loaded && klaviere.length === 0" x-cloak class="bg-cream rounded-2xl p-12 text-center border border-gray-100 max-w-2xl mx-auto">
+            <p class="text-gray-600 text-lg mb-4">
+                Aktuell stehen keine Instrumente zum direkten Verkauf bereit.
+            </p>
+            <p class="text-sm text-gray-500 mb-6">
+                Ich vermittle jedoch laufend geprüfte Klaviere und Flügel im Raum Stuttgart – fragen Sie mich gerne an.
+            </p>
+            <a href="#kontakt" class="inline-block bg-leaf text-white px-6 py-3 rounded-full hover:bg-leaf-light transition-all text-sm font-semibold">
+                Unverbindlich anfragen
+            </a>
+        </div>
+    </div>
+</section>
+
     <section id="kontakt" class="py-24 bg-leaf text-white">
         <div class="max-w-5xl mx-auto px-6 lg:px-8 text-center">
             <h2 class="text-4xl font-display mb-8">Kontakt</h2>
